@@ -1,0 +1,11 @@
+'AffineRoutingTolls.completedSquare' depends on axioms: [propext, Quot.sound]
+'AffineRoutingTolls.quadraticNonnegative' depends on axioms: [propext, Quot.sound]
+'AffineRoutingTolls.affineInterpolation' depends on axioms: [propext, Quot.sound]
+'AffineRoutingTolls.affineNonnegative' depends on axioms: [propext, Quot.sound]
+'AffineRoutingTolls.rationalQuadraticNonnegative' depends on axioms: [propext, Quot.sound]
+'AffineRoutingTolls.permanentCertificate' does not depend on any axioms
+'AffineRoutingTolls.temporaryCertificate' does not depend on any axioms
+'AffineRoutingTolls.middleExpansion' depends on axioms: [propext, Quot.sound]
+'AffineRoutingTolls.quadAtNonnegative' depends on axioms: [propext, Quot.sound]
+'AffineRoutingTolls.permanentMiddleEverywhere' depends on axioms: [propext, Quot.sound]
+'AffineRoutingTolls.temporaryMiddleEverywhere' depends on axioms: [propext, Quot.sound]

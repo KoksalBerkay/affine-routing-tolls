@@ -1,0 +1,736 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Demand-blind local tolls for parallel routing},pdfauthor={K\"oksal Berkay Denkta\c{s}}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\clamp}{\operatorname{clamp}}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\epoa}{\operatorname{ePoA}}
+
+\title[Demand-blind local tolls for parallel routing]{Demand-blind local tolls for parallel routing}
+\author{K\"oksal Berkay Denkta\c{s}}
+\thanks{ORCID: \href{https://orcid.org/0009-0008-9261-1007}{0009-0008-9261-1007}.}
+
+\begin{document}
+\begin{abstract}
+Suppose an unknown amount of traffic will use a finite network of parallel
+links with affine latencies. Can a planner choose, in advance, local tolls
+that beat the classical \(4/3\) efficiency bound by a fixed amount, even
+when toll payments count as costs? I give two such constructions. Permanent
+nondecreasing step tolls achieve \(127/100\). If the modified latency
+must be nondecreasing but the toll itself may decrease, temporary cost
+plateaus achieve \(200/159\). Both bounds hold for every demand and every
+user equilibrium, including networks with constant-cost links. For rational
+input, the toll schedules have polynomial size and can be computed in
+polynomial bit time.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Selfish routing can cost as much as \(4/3\) times the minimum total
+latency in a nonatomic network with affine latencies \cite{rt02}.
+For parallel links, this paper gives local tolls with a smaller constant
+that is independent of both the demand and the number of links. The
+planner knows the network when choosing the schedules. Once demand is
+realized, each link charges a toll based on its own flow, and all payments
+count toward the cost compared with the original untolled optimum.
+
+Christodoulou, Mehlhorn, and Pyrga introduced this formulation for parallel
+links and constructed mechanisms with a guarantee strictly below \(4/3\)
+for a fixed number of links. Their guarantee approaches \(4/3\) as that
+number increases. Mehlhorn's slides dated September 20, 2010 explicitly ask
+whether a single smaller constant works for all numbers of links
+\cite[slide~19]{mehlhorn10}; the conference paper asks the question in its
+open-problems section \cite[Section~6]{cmp11}, and the journal version gives
+the fuller treatment \cite{cmp14}. The two-link problem had already been
+analyzed much more sharply \cite[Sections~4--5]{cmp14}.
+
+Wang, Yeh, and Chen study step taxes and return to the uniform-constant
+question \cite[Section~7]{wyc16}. Their discrepancy-dependent bounds and
+their \(1.281\) guarantee for suitably clustered links do not apply
+uniformly to all affine parallel networks. Their displayed tax uses total
+flow as its step variable \cite[equation~(1)]{wyc16}. The thresholds here
+are expressed in the flow of the link that charges the toll. Other recent
+coordination mechanisms use an estimate of demand as an input
+\cite{ccsv26a,ccsv26b}.
+
+The proof starts from an ordinary equilibrium whose cost is close to
+\(4/3\) times optimal. Its price is close to the price at which the supply
+of flow would double, unless a constant-cost link intervenes. Most of
+its flow is carried by links with small intercepts. These two facts let
+me select separated price intervals and hold the low-intercept links
+at local flow thresholds while each interval is crossed. After an
+interval the proof bounds the residual loss of flow at the same price.
+The two toll rules differ in whether any of that loss persists after
+the interval ends.
+
+\section{Model and statements}
+
+There is one source, one destination, and a nonempty finite set of
+parallel links. A link has latency \(\ell_i(x)=a_i x+b_i\), with
+\(a_i,b_i\geq0\). A feasible flow \(x\) of demand \(r\geq0\) has
+\(x_i\geq0\) and \(\sum_i x_i=r\). Let
+\[
+  \OPT(r)=\min_{\substack{x_i\geq0\\\sum_i x_i=r}}\,
+                \sum_i x_i\ell_i(x_i).
+\]
+A mechanism replaces \(\ell_i\) by a nondecreasing function
+\(\widehat\ell_i=\ell_i+\tau_i\) with \(\tau_i\geq0\). The modified cost
+is \(\widehat C(x)=\sum_i x_i\widehat\ell_i(x_i)\), including the toll.
+The functions and all thresholds are fixed before \(r\) is known.
+
+At a jump I use the user-equilibrium definition of
+\cite[eq.~(1)]{cmp14}, following \cite{bs94}.
+On parallel links it says that for distinct links \(i,j\) and \(x_i>0\),
+\[
+ \widehat\ell_i(x_i)\leq \widehat\ell_j(x_j+),
+ \qquad
+ \widehat\ell_j(x_j+)=\lim_{\delta\downarrow0}\widehat\ell_j(x_j+\delta).
+ \tag{1}\label{eq:ue}
+\]
+The cost of a user already at a threshold is the lower value in both
+mechanisms below. An infinitesimal arrival on that link sees the
+right-hand limit. This distinction is essential: continuous modifications
+cannot achieve the same improvement \cite[Section~2]{cmp14}.
+
+\begin{theorem}[Permanent steps]\label{thm:permanent}
+There are finite nonnegative, nondecreasing step tolls, each depending
+only on its own link's flow, such that a user equilibrium exists for
+every \(r\geq0\) and every user equilibrium \(x\) satisfies
+\[
+                     \widehat C(x)\leq\frac{127}{100}\,\OPT(r).
+\]
+\end{theorem}
+
+\begin{theorem}[Temporary plateaus]\label{thm:temporary}
+If only the \emph{modified latency} is required to be nondecreasing,
+there are finite local toll schedules with the same existence and
+all-equilibria guarantees and
+\[
+                     \widehat C(x)\leq\frac{200}{159}\,\OPT(r).
+\]
+The toll on a link is zero again after its last plateau.
+\end{theorem}
+
+\begin{theorem}[Construction]\label{thm:algorithm}
+For rational input, both schedules can be computed in polynomial bit
+time. If \(n\) links have positive slope, each schedule uses at most
+\(n\) price intervals and \(O(n^2)\) local thresholds.
+\end{theorem}
+
+The inequalities also cover instances of zero optimal cost without
+dividing by zero. The constants are universal upper bounds; I do not
+claim they are optimal. The results are for parallel affine links, not
+arbitrary networks.
+
+\section{The original optimum and nearly bad prices}
+
+Write \(c\) for the smallest constant latency, or \(+\infty\) if there is
+no constant link. I leave all constant links unmodified. At an equilibrium
+only a cheapest constant link can carry positive flow among the constant
+links. If there are no positive-slope links, or if \(c\leq \min_{a_i>0}b_i\),
+the unmodified network is already optimal: positive demand can use the
+cheapest constant at unit cost \(c\). A positive flow on any link
+with larger cost would have a cheaper constant alternative. These
+cases include \(c=0\). Henceforth sums run over the positive-slope links,
+\(n\geq1\), and \(c>b_{\min}:=\min_i b_i\).
+
+Let \(\lambda_i=1/a_i\). For a price \(t\geq0\), define
+\[
+\begin{split}
+ S(t)&=\sum_i\lambda_i\pos{t-b_i},\qquad
+ Q(t)=\sum_i\lambda_i\pos{t-b_i}^{\,2},\\
+ I(t)&=\sum_i\lambda_i b_i\pos{t-b_i}=tS(t)-Q(t).
+\end{split}
+ \tag{2}\label{eq:sqi}
+\]
+For \(b_{\min}<t\leq c\), \(S(t)\) is the original equilibrium demand
+on the positive-slope links at that price. The function \(S\) is
+continuous, convex, and strictly increasing above \(b_{\min}\).
+
+For all \(r\geq0\) and \(0\leq t\leq c\), completing a square on each link
+gives the supporting bound
+\[
+                       \OPT(r)\ \geq\ tr-Q(t)/4. \tag{3}\label{eq:dual}
+\]
+Indeed the minimum of \(a_i x^2+(b_i-t)x\) over \(x\geq0\) is
+\(-\lambda_i\pos{t-b_i}^2/4\). A constant link contributes a
+nonnegative residual after subtracting \(t\) times its flow. For \(r>0\)
+choose the marginal price \(m\) that has \(S(m)=2r\) if that price is at
+most \(c\), and otherwise choose \(m=c\). With
+\(x_i=\lambda_i\pos{m-b_i}/2\) and any remaining flow on a cheapest
+constant link, equality holds in \eqref{eq:dual}. This also proves that,
+when \(c<\infty\), \(\OPT(r)=cr-Q(c)/4\) for \(r\geq S(c)/2\).
+
+At \(p>b_{\min}\) with \(p\leq c\), write \(R=S(p)>0\) and
+\[
+             \Delta(p)=\frac{\OPT(R)}{pR}-\frac34.
+\]
+Let \(m\) be the marginal price for \(R\). Then \(m\geq p\),
+\(S(m)\leq 2R\), and
+\[
+ Q(m)-Q(p)\leq (m-p)\bigl(S(m)+S(p)\bigr)\leq3R(m-p).
+\]
+The first inequality factors the difference of the squares and uses
+\(0\leq\pos{m-b_i}-\pos{p-b_i}\leq m-p\) on each link. Substituting
+the equality in \eqref{eq:dual} and \(Q(p)=pR-I(p)\) gives the joint
+estimate
+\[
+     4\Delta(p)\ \geq\ \frac{I(p)}{pR}+\frac{m-p}{p}.
+     \tag{4}\label{eq:joint}
+\]
+In particular \(\Delta(p)\geq0\). The intercept term and the price
+increase share the same budget \(4\Delta(p)\). For a price near the
+classical bound, a larger intercept term therefore forces a shorter rise
+to the marginal price. This dependence gives the lower bound on
+high-intercept flow used after the toll step.
+
+\begin{lemma}[One price interval]\label{lem:pivot}
+Fix numbers \(e>0\) and \(0<\theta<\alpha<1<\beta\) with
+\(\beta>1+4e\). Suppose \(\Delta(p)\leq e\). Set
+\[
+\begin{gathered}
+ w=4e,\qquad z=1-\theta,\qquad u=I(p)/(pR),\\
+ U(u)=1+u/z,\qquad J=\{i:b_i\leq\theta p\},\qquad
+ \Lambda_J=\sum_{i\in J}\lambda_i.
+\end{gathered}
+\]
+Let \(S_J(t)\) be the contribution to \(S(t)\) from \(J\), and
+write \(Y(t)=S(t)-S_J(t)\). Then \(0\leq u\leq w\),
+\[
+    p\Lambda_J\leq U(u)R,\qquad
+    S_J(\alpha p)\geq \alpha(1-u/\theta)R.
+    \tag{5}\label{eq:low}
+\]
+If \(\beta p\leq t\leq c\) and \(s=t/p\), then \(u<w\) and
+\[
+\begin{split}
+ S(t)&\geq \left(1+\frac{s-1}{w-u}\right)R,\\
+ S_J(t)&\leq [1+(s-1)U(u)]R,\\
+ Y(t)&\geq (s-1)\left(\frac1{w-u}-U(u)\right)R,\qquad
+ \frac{I(t)}{t}\geq\frac{\theta}{s}Y(t).
+\end{split}
+\tag{6}\label{eq:high}
+\]
+\end{lemma}
+
+\begin{proof}
+Put \(Z=\sum_{i\in J}\lambda_i b_i\). The contribution of a low-intercept
+link to \(I(p)/p\) is at least \(z\lambda_i b_i\), and each high-intercept
+link contributes at least \(\theta\) times its flow. Consequently
+\(\theta Y(p)+zZ\leq uR\). Now
+\(p\Lambda_J=R-Y(p)+Z\leq U(u)R\), and all low-intercept links are
+active at \(\alpha p\). Substituting \(Z\leq(uR-\theta Y(p))/z\) into
+\(S_J(\alpha p)=\alpha(R-Y(p))-(1-\alpha)Z\) gives the lower bound
+\[
+ \alpha R-\frac{(1-\alpha)uR}{z}
+                 +\frac{\theta-\alpha}{z}Y(p).
+\]
+Since \(\theta-\alpha<0\) and \(Y(p)\leq uR/\theta\), this is at least
+\(\alpha(1-u/\theta)R\).
+
+By \eqref{eq:joint}, \(m-p\leq(w-u)p\). If \(t\geq\beta p\), then
+\(m<t\leq c\), so \(S(m)=2R\), \(m>p\), and \(u<w\).
+The chord of \(S\) from \(p\) to \(m\) has slope
+\(R/(m-p)\); convexity gives the first line of \eqref{eq:high}.
+The low-intercept links start below \(\theta p\) and their total slope
+in price is \(\Lambda_J\). This gives the second line by \eqref{eq:low},
+and subtraction gives the bound on \(Y(t)\). Their complement has
+intercepts at least \(\theta p\), which gives the final bound.
+\end{proof}
+
+\section{Choosing the intervals}\label{sec:pivots}
+
+Fix two levels \(0<e_0<e\), and an integer \(L>1\).
+An admissible price is \(b_{\min}<t\leq c\). Call an admissible
+price dangerous if \(\Delta(t)\leq e_0\).
+Start with the least dangerous price \(q\), if any. Select a pivot \(p=q\).
+After selecting \(p\), search at or above \(Lp\) for the least remaining
+dangerous price \(q\), and continue. The rational algorithm in
+Section~\ref{sec:algorithm} may round \(q\) down to \(p\). In that case
+\(p\) is still admissible, \(\Delta(p)\leq e\), and \(p\geq Lp_{\rm prev}\);
+these are the only changes to the selection rule. Every pivot has
+\[
+                 A=\alpha p,\qquad B=\beta p.
+\]
+With \(\beta<\alpha L\), the price intervals \([A,B]\) are strictly
+separated. The low-intercept sets \(J\) are nested. The least dangerous
+price is well defined whenever one is available: the profile is
+continuous on the admissible prices and equals \(\Delta=1/4\)
+immediately above \(b_{\min}\). For those small demands only the
+minimum-intercept links are used in both the equilibrium and the
+optimum, with the same allocations. The same least-price argument
+applies after each cut \(Lp\).
+
+To see why the process terminates, assume the additional simple bounds
+\[
+            w<\theta,\qquad wU(w)<1,\qquad \theta L>1+w.
+            \tag{7}\label{eq:spacing}
+\]
+The first bound and \eqref{eq:low}'s proof ensure that \(J\) is nonempty.
+If \(S(m)<2R\), then \(m=c\leq(1+w)p<Lp\) and there is no next
+pivot. Otherwise the flow increases by \(R\) from price \(p\) to \(m\).
+The low-intercept links alone can account for at most
+\((m-p)\Lambda_J\leq wU(w)R<R\) of that increase. Thus a high-intercept
+link contributing to the increase has intercept
+\(b_i\in(\theta p,(1+w)p]\). If there is a next pivot this link is in its
+low-intercept set, by \(\theta L>1+w\). Each successive low-intercept
+set strictly enlarges. There are at most \(n\) pivots.
+
+For later use, there are no dangerous prices before the first \(q\), or
+at or above a cut \(Lp\) and before the next \(q\). If another interval
+has started, the analysis always uses that newer pivot.
+
+\section{Two cost certificates}\label{sec:certificates}
+
+Write \(\tau=\beta-\alpha\) and \(\gamma=3/4+\eta\) for the desired
+reciprocal performance ratio. I use two elementary tests at a strong
+pivot, one while its low-intercept links are frozen, and one after
+the price reaches \(B\).
+
+\paragraph{Frozen links.}
+Suppose the used low-intercept links carry total flow \(X\) at cost \(A\)
+and the remaining flow \(Y\) pays a price \(t\in[A,B]\). Here \(Y\)
+may include constant-link overflow. Suppose
+\[
+                   X/R\geq\alpha(1-u/\theta)-d.
+\]
+Using \eqref{eq:dual} at \(p\) gives
+\[
+ \frac{\OPT(X+Y)-\gamma(AX+tY)}p
+ \ \geq\ (1-\gamma\alpha)X+(1-\gamma\beta)Y+(u-1)R/4.
+ \tag{8}\label{eq:frozen}
+\]
+As long as \(\gamma\beta\leq1\), it suffices to check
+\[
+  F(u)=(1-\gamma\alpha)\bigl[\alpha(1-u/\theta)-d\bigr]+(u-1)/4
+       \ \geq\ 0.
+  \tag{9}\label{eq:affine}
+\]
+The right-hand side is affine in \(u\); I check only \(u=0,w\).
+
+\paragraph{The price at or beyond \(B\).}
+Suppose \(t=sp\) is admissible and \(s\geq\beta\).
+For a proposed flow of demand \(r=S(t)-D\), with \(D\geq0\), suppose
+\(D/R\leq \sigma U(u)+d\). At price \(t\), \eqref{eq:dual} gives
+\[
+\begin{aligned}
+  \frac4t\left[\OPT(r)-(3/4+h)tr\right]
+   &\geq \frac4t\left[tr-Q(t)/4-(3/4+h)tr\right]\\
+   &= I(t)/t-D-4hr \\
+   &\geq I(t)/t-D-4hS(t).
+\end{aligned}
+ \tag{10}\label{eq:gap}
+\]
+If \(\theta/s\geq4h\), use \eqref{eq:high} in the right-hand side.
+After division by \(R\), it is bounded below by
+\[
+ G_{\sigma,h,d}(s,u)
+  =\frac{(s-1)(\theta/s-4h)}{w-u}
+    -\bigl[\theta(1-1/s)+\sigma\bigr] U(u)-4h-d .
+ \tag{11}\label{eq:g}
+\]
+To obtain \eqref{eq:g}, first bound the right-hand side of
+\eqref{eq:gap} below by
+\[
+  (\theta/s-4h)Y(t)-4hS_J(t)-D .
+\]
+The coefficient of \(Y(t)\) is nonnegative. Inserting its lower
+bound, the upper bound on \(S_J(t)\) from \eqref{eq:high}, and the
+assumed upper bound on \(D\) gives \eqref{eq:g}. At fixed \(u<w\), the function
+\(s G_{\sigma,h,d}(s,u)\) is a concave quadratic in \(s\).
+For a closed range of prices it therefore suffices to check both
+endpoints, provided \(\theta/s\geq4h\) throughout.
+
+At each endpoint, let
+\[
+ K=(s-1)(\theta/s-4h),\quad C=\theta(1-1/s)+\sigma,\quad
+ P=4h+d+C,\quad V=C/z .
+\]
+Then \((w-u)G_{\sigma,h,d}(s,u)=Vu^2+(P-wV)u+K-wP\).
+Here \(V>0\) for all tests used below. The check is the single
+rational inequality
+\[
+             K-wP-\frac{(P-wV)^2}{4V}>0,
+ \tag{12}\label{eq:certificate}
+\]
+which is the minimum after completing a square. Thus no numerical
+root or sample is used in the proof of the price inequalities.
+
+\section{Permanent step tolls}\label{sec:permanent}
+
+For this construction take the first column of Table~\ref{tab:parameters}.
+At pivot \(p\) add the amount \(\tau p\) permanently to the toll on
+each \(i\in J\) once that link's flow is strictly greater than
+\[
+     x_{i,p}=\lambda_i\left(A-b_i-
+             \sum_{\substack{p'<p\\i\in J(p')}}\tau p'\right).
+     \tag{13}\label{eq:threshold}
+\]
+The first threshold for a link is positive since \(b_i\leq\theta p<A\).
+Once a link is selected it is selected at every subsequent pivot. After
+the first threshold the difference between successive thresholds on it is
+\(\lambda_i(A_{\mathrm{new}}-B_{\mathrm{old}})>0\).
+Thus the toll as a function of its own flow is well defined and
+nondecreasing. At \(x_{i,p}\) itself the paid cost is \(A\), and its
+right-hand limit is \(B=A+\tau p\).
+
+\subsection*{Equilibria via clearing prices}
+
+For any flow of positive demand satisfying \eqref{eq:ue}, let \(t\) be
+the maximum actual cost paid on a used link. Then \(t\) lies below every
+link's right limit at its current flow. For the link attaining \(t\)
+this follows from monotonicity; for the others it is \eqref{eq:ue}.
+Conversely, these right-limit inequalities, together with all used
+links paying at most \(t\), imply \eqref{eq:ue}. If there is a constant
+link, \(t\leq c\) and positive constant-link flow is possible only
+at \(t=c\), on the cheapest constant links.
+
+For a positive-slope link under \eqref{eq:threshold}, the admissible
+flow at clearing price \(t\) is unique and equals
+\[
+  \widehat x_i(t)=\lambda_i\left(
+       \pos{t-b_i}-\sum_{p:\,i\in J(p)}
+                   \clamp(t-\alpha p,0,\tau p)\right).
+ \tag{14}\label{eq:inverse}
+\]
+Here \(\clamp(y,0,H)=\min(H,\max(0,y))\).
+Between jumps one subtracts previous toll increments and inverts the
+remaining affine latency. At a jump this inverse is constant for all
+\(t\in[A,B]\), including both endpoints. These two observations give
+\eqref{eq:inverse}, including zero flow. The sum
+\(\widehat S(t)=\sum_i\widehat x_i(t)\) is continuous and nondecreasing,
+starts at zero, and goes to infinity if there is no constant link.
+If \(c<\infty\), every greater demand than \(\widehat S(c)\) can be
+handled by sending the remainder on a cheapest constant link at
+clearing price \(c\). This proves existence for every demand.
+Demand zero is immediate.
+
+Write \(D(t)=S(t)-\widehat S(t)\) for the suppression of positive-slope
+flow, and write \(D_{\mathrm{old}}\) for the sum of full suppression
+from the pivots strictly before a given pivot \(p\).
+Set
+\[
+                  d=\frac{\tau(w+z)^2}{4z(L-1)}.
+                  \tag{15}\label{eq:carry}
+\]
+At every pivot, \(D_{\mathrm{old}}\leq dR\).
+For the first pivot this is immediate. Suppose it holds at \(p\) and
+let \(t\geq Lp\) be admissible. From
+\[
+        (w-u)U(u)=\frac{(w+z)^2}{4z}
+                        -\frac{(u-(w-z)/2)^2}{z}
+                    \leq\frac{(w+z)^2}{4z}
+\]
+and \eqref{eq:high}, the full suppression of this and all earlier
+pivots is at most
+\[
+ D_{\mathrm{old}}+\tau p\Lambda_J
+       \leq [d+\tau U(u)]R
+       \leq d\left[1+\frac{t/p-1}{w-u}\right]R
+       \leq dS(t).                                             \tag{16}\label{eq:carrybound}
+\]
+This proves the induction at the next pivot, if any. It also bounds
+\(D(t)\) for \(t\geq Lp\) when no later interval has yet started.
+
+\subsection*{Cost in every regime}
+
+Before the first interval there is no modification yet. At a price
+above \(b_{\min}\) before that interval the demand \(S(t)\) is not
+dangerous. Its original cost ratio is bounded by
+\(\OPT(S(t))\geq(3/4+e_0)tS(t)\), sufficient because \(e_0>\eta\).
+If no pivot exists this argument applies to every admissible price.
+
+During an interval \([A,B]\), all its low-intercept links are frozen
+at their thresholds and pay \(A\). All other used links pay \(t\),
+including any constant-link overflow. The low flow satisfies
+\[
+ X=S_J(A)-D_{\mathrm{old}}\geq[\alpha(1-u/\theta)-d]R.
+\]
+Use \eqref{eq:frozen} with the first-column certificates in
+Table~\ref{tab:margins}.
+
+After \(B\) and before any newer interval starts, all used positive-slope
+links pay \(t\). If \(B<t\leq Lp\), at the base demand
+\(r=\widehat S(t)\) there is no constant-link overflow and
+\(D(t)/R\leq\tau U(u)+d\). Apply \eqref{eq:g} with
+\((\sigma,h)=(\tau,\eta)\), over \(s\in[\beta,L]\), using the two
+permanent quadratic checks in Table~\ref{tab:margins}.
+The factor \(\theta/s-4\eta\) is nonnegative by
+Table~\ref{tab:parameters}.
+
+If \(t\geq Lp\) and no later interval has started, then \(t\) is not
+dangerous. At the base demand \(r=\widehat S(t)\) use the original
+supporting price \(m\) at the larger demand \(S(t)\). By
+\eqref{eq:dual} and \eqref{eq:joint},
+\[
+\begin{split}
+ \OPT(r)-3tr/4
+  &\geq tS(t)\Delta(t)-(m-3t/4)D(t) \\
+  &\geq tS(t)\bigl[\Delta(t)-(1/4+4\Delta(t))D(t)/S(t)\bigr]\\
+  &\geq tS(t)\bigl[e_0-(1/4+4e_0)d\bigr]
+   \ \geq\ \eta tr.
+\end{split}
+\tag{17}\label{eq:far}
+\]
+In the third line use \eqref{eq:carrybound} and \(1-4d>0\).
+If a later interval starts before the old cutoff, its own active
+case applies instead. This is possible even though successive pivots
+are separated by \(L\); the price intervals themselves never overlap.
+
+It remains to consider additional demand at \(t=c<\infty\) outside
+an active interval. The bound just proved applies at
+\(r_0=\widehat S(c)\). With no prior pivot, \(r_0=S(c)\).
+Otherwise, the latest interval has finished and
+\[
+ S(c)\geq[1+(\beta-1)/w]R,\qquad
+ D(c)\leq[\tau U(w)+d]R .
+\]
+The cap certificate in Table~\ref{tab:margins} gives \(r_0\geq S(c)/2\).
+Consequently both \(\OPT(r)\) and the modified cost increase with
+slope \(c\) for \(r\geq r_0\). Since \(\gamma<1\), the desired
+inequality persists. If \(c\) equals either endpoint of an active
+interval, \eqref{eq:frozen} has already allowed the extra demand.
+This proves Theorem~\ref{thm:permanent}.
+
+\section{Temporary plateaus}\label{sec:temporary}
+
+Use the second column of Table~\ref{tab:parameters}.
+At a pivot \(p\), and only on links in \(J\), replace the original
+latency value \(y=\ell_i(x)\) by
+\[
+        \begin{cases}
+           B, & A<y\leq B,\\
+           y, & \text{otherwise}.
+        \end{cases}
+ \tag{18}\label{eq:plateau}
+\]
+The price intervals are disjoint, so applying this rule at all pivots
+defines a nondecreasing modified latency on every link. The toll
+itself decreases back to zero on a plateau. This is the shape used
+in the two-link construction of \cite[Section~4]{cmp14}.
+The issue here is controlling all such intervals on an arbitrary
+number of links with the same bound.
+
+For \(t\in[A,B)\), every low-intercept link is frozen at
+\(\lambda_i(A-b_i)\) and pays \(A\). The other links pay \(t\)
+when used. There is no suppression from earlier intervals.
+Apply \eqref{eq:frozen} and \eqref{eq:affine} with \(d=0\),
+including any constant overflow if \(t=c<B\).
+
+At the plateau exit price \(t=B\), the low-intercept links can
+instead carry \emph{any} flows in the respective intervals
+\[
+          [\lambda_i(A-b_i),\,\lambda_i(B-b_i)].
+\]
+This is the clearing condition from \eqref{eq:ue}, not an assumption
+about how a particular equilibrium is selected. Demand is at least
+\(r_{\min}=S(B)-\tau p\Lambda_J\), and the actual cost is at most \(Br\).
+Use \eqref{eq:g} at \(t=B\), \(r=r_{\min}\), with
+\((\sigma,h,d)=(\tau,\eta,0)\), to obtain
+\[
+                Br_{\min}-Q(B)/4\geq\gamma Br_{\min}.
+\]
+This uses the supporting expression in the first inequality of
+\eqref{eq:gap}, not merely the resulting bound on \(\OPT(r_{\min})\).
+The difference \(Br-Q(B)/4-\gamma Br\) increases with \(r\), so
+this handles every equilibrium at \(B\), including arbitrary overflow
+if \(B=c\). In particular I do not apply the lower payment \(A\)
+to flows strictly inside a plateau.
+
+The total demands attainable at \(t=B<c\) form exactly
+\([r_{\min},S(B)]\). Independent choices of the low-intercept flows
+fill the entire interval, joining the demands just before and just
+after \(B\). At other prices the inverse sum is continuous as
+before, and if \(t=c\) a cheapest constant link can take any
+overflow. If there is no constant link the inverse sum is unbounded.
+This proves existence.
+
+At any price outside the active intervals and exit points, the
+positive-slope flows are those of the original network and pay
+their original latencies. Before the first interval or after the
+latest cut \(Lp\) and before the next interval starts, there is no
+dangerous price. The intervening range \(\beta p<t\leq Lp\) also
+has \(\Delta(t)\geq e_0\): take \(D=0\) and
+\((\sigma,h,d)=(0,e_0,0)\) in \eqref{eq:g} and use the two
+temporary baseline checks in Table~\ref{tab:margins}.
+Since \(e_0>\eta\), all these unmodified equilibrium prices meet
+the desired ratio. If the constant cap is outside an active
+interval and exit point, the original base demand is \(S(c)\),
+and beyond it both costs grow with slope \(c\). This proves
+Theorem~\ref{thm:temporary}.
+
+\begin{table}[tbp]
+\centering
+\caption{Exact parameters. Here \(w=4e,\ z=1-\theta,\ \tau=\beta-\alpha\),
+and \(\eta=\gamma-3/4\).}
+\label{tab:parameters}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Parameter & Permanent steps & Temporary plateaus\\
+\midrule
+\(e\) & \(23/500\) & \(91/2000\)\\
+\(e_0\) & \(459/10000\) & \(181/4000\)\\
+\(\alpha,\beta\) & \(447/500,\ 1187/1000\) & \(179/200,\ 5/4\)\\
+\(\theta,L\) & \(8/9,\ 4\) & \(8/9,\ 2\)\\
+\(\gamma,\eta\) & \(100/127,\ 19/508\) & \(159/200,\ 9/200\)\\
+\(d\) & \(2018477/105468750\) & \(0\)\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+Both columns satisfy \(w<\theta<\alpha<1<1+w<\beta<\alpha L\),
+\(\theta L>1+w\), \(wU(w)<1\), \(e_0>\eta\), and \(\gamma\beta<1\).
+The permanent column has \(\theta/L>4\eta\) and \(4d<1\);
+the temporary column has \(\theta/L>4e_0\).
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\caption{Positive margins from exact rational substitution. Every
+entry is a strict lower bound in units of \(10^{-4}\), not a
+rounded evaluation. The quadratic rows use the expression in
+\eqref{eq:certificate}.}
+\label{tab:margins}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Test & Permanent & Temporary\\
+\midrule
+\(F(0)\) in \eqref{eq:affine} & 90 & 80\\
+\(F(w)\) in \eqref{eq:affine} & 2 & 8\\
+Quadratic at \((s,\sigma,h)=(\beta,\tau,\eta)\) & 4 &17\\
+Quadratic at \((L,\tau,\eta)\) & 40 & ---\\
+Quadratic at \((\beta,0,e_0)\) & --- & 660\\
+Quadratic at \((L,0,e_0)\) & --- & 1480\\
+\(e_0-(1/4+4e_0)d-\eta\) & 2 & ---\\
+\(1+(\beta-1)/w-2[\tau U(w)+d]\) & 4000 & ---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Polynomial construction for rational data}
+\label{sec:algorithm}
+
+I now justify the exact rational pivot choice in Section~\ref{sec:pivots}.
+This section applies to either column of Table~\ref{tab:parameters}.
+Write \(f_h(t)=\OPT(S(t))-(3/4+h)tS(t)\). On the domain
+\(t>b_{\min}\), \(t\leq c\), its sign equals that of
+\(\Delta(t)-h\). I use \(h=e_0\) for choosing the earliest dangerous
+price, and \(h=e\) for the margin needed by the proof.
+
+The set of breakpoints for these functions consists of the
+intercepts of \(S\), together with the prices at which the marginal
+\(m=\min(c,S^{-1}(2S(t)))\) crosses an intercept or the cap. The
+additional finite prices are \(S^{-1}(S(b_i)/2)\) and, when there is a
+cap, \(S^{-1}(S(c)/2)\); values at zero demand can be replaced by
+\(b_{\min}\). Keep only breakpoints on the domain and include its
+finite endpoints. On each interval the marginal and \(S(t)\) are
+affine, and \eqref{eq:dual} gives
+\[
+  \OPT(S(t))=m S(t)-Q(m)/4.
+\]
+Thus both \(f_{e_0}\) and \(f_e\) are continuous and piecewise
+quadratic. Sorting and rational prefix sums suffice to form their
+\(O(n)\) pieces, including the final unbounded piece if no cap is
+present. The bit lengths of all rational coefficients are
+polynomial in the input length.
+
+\paragraph{Exact comparisons on a common mesh.}
+Collect the roots of all nonzero pieces of both functions, together
+with the breakpoints (each the root of a linear polynomial).
+Clear denominators, and let \(H\geq1\) bound the absolute integer
+coefficients. The distinct real values in this collection are
+separated by at least \((4H)^{-11}\). Indeed, take the primitive
+squarefree part of the product of the two relevant polynomials,
+or of just one if both roots came from it. Its degree is at most
+four, its integer leading coefficient is at most \(H^2\) in
+absolute value by Gauss's lemma, and all its complex roots have
+modulus at most \(1+H\) by the root bound on the original factors.
+In the absolute square root of the nonzero integer discriminant,
+the leading-coefficient factor is at most \(H^6\). The factors
+other than the one chosen root separation are at most
+\([2(1+H)]^5\) in product. This proves the claimed lower bound.
+
+Use mesh \(1/N\), where \(N=2^K\) and
+\[
+        K=11\bigl(\lceil\log_2(H+1)\rceil+2\bigr)+1.
+\]
+Distinct static values have distinct floor-grid indices. Quadratic
+roots need not be represented symbolically. For integer
+\(A t^2+B t+C\) with \(A>0\) and \(D_*=B^2-4AC\geq0\), compute
+\[
+   J=\lfloor\sqrt{D_*N^2}\rfloor,\qquad
+   J'=J+\mathbf 1_{\{J^2<D_*N^2\}}.
+\]
+The two indices are
+\[
+       \left\lfloor\frac{-BN+J}{2A}\right\rfloor,\qquad
+       \left\lfloor\frac{-BN-J'}{2A}\right\rfloor.
+\]
+Replacing a real numerator by its floor before division by a
+positive integer does not change the resulting floor. The linear
+case uses rational integer division. These calculations are
+polynomial in the bit length, without traversing the mesh.
+
+\paragraph{Pivot selection.}
+The static candidate list contains roots of the nonzero
+\(f_{e_0}\) pieces lying in their own closed intervals, and all
+rational breakpoints where \(f_{e_0}\leq0\); discard the inadmissible
+zero-demand endpoint. Interval membership and sorting of static
+values use the grid indices. A nonempty danger set starts either
+at a candidate or at the current cut when the cut is itself
+dangerous. This also covers a danger interval on which the entire
+piece is zero. Near \(b_{\min}\) there are no dangerous prices, so
+the first minimum is never lost at the deleted endpoint.
+
+\begin{enumerate}
+\item Choose the least static candidate for the first \(q\), or
+      stop when the list is empty.
+\item With \(q\) chosen, take \(p=\lfloor Nq\rfloor/N\) and record
+      a pivot. Set the next cut to \(Lp\).
+\item Stop if the cut is beyond the cap. If the cut is dangerous,
+      take \(q\) equal to the cut. Otherwise take the first
+      candidate to its right, or stop if there is none. Repeat.
+\end{enumerate}
+
+Here \(L\) is an integer, so every cut is itself on the mesh. To
+compare an exact cut with a candidate having the same floor-grid
+index, the candidate cannot be smaller than the cut; it can be
+equal only if the cut is dangerous. Consequently the preceding
+rule is exact. If \(q\) is a static candidate, there cannot be a
+different static value between \(\lfloor Nq\rfloor/N\) and \(q\),
+including at the lower end. This keeps \(p>b_{\min}\) and
+\(\Delta(p)<e\). Otherwise continuity would put a root of a
+nonzero \(f_e\) piece or the endpoint of a zero piece between them,
+distinct from \(q\) because \(\Delta(q)\leq e_0<e\).
+If \(q\) is the cut it is already rational on the mesh, and no
+rounding occurs. In all cases \(p\) obeys the requirements in
+Section~\ref{sec:pivots}. The pivots are at most the number of affine
+links by that argument, each link contributes at most one
+threshold per pivot, and all threshold arithmetic is rational
+with polynomial bit length. This proves the algorithmic assertion
+in Theorem~\ref{thm:algorithm}.
+
+\section*{Proof audit and formal scope}
+
+With Lean 4.36.0, \texttt{lean/Scalar.lean} checks the scalar identities
+used in Section~\ref{sec:certificates}, both parameter tables, and
+nonnegativity of all five denominator-cleared polynomials. The tables are
+axiom-free. The network theorems and bit-complexity argument are proved
+in the paper. A separate script checks the rational constants and the
+dyadic root-floor arithmetic.
+
+\section*{AI Usage Declaration}
+
+I used GPT 6.3 Astra for literature searches, proof development,
+Lean formalization of the scalar certificates, and manuscript drafting.
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}
